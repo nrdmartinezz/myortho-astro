@@ -8,6 +8,7 @@ import Heading from '../ui/Heading.astro';
 import BlockHeader from './BlockHeader.astro';
 import { Icon } from 'astro-icon/components';
 import type { BlockProps } from './types';
+import { photoInCard } from '../../lib/content-image';
 
 export interface ServiceItem {
   title: string;
@@ -94,7 +95,7 @@ const onDark =
                 widths={[320, 480, 640]}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 loading="lazy"
-                class="aspect-24/10 w-full object-cover"
+                class:list={['aspect-24/10 w-full object-cover', photoInCard]}
               />
             )}
             <div class:list={['flex w-full flex-col gap-3', item.image && 'p-6']}>

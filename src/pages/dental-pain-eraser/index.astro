@@ -7,6 +7,7 @@ import Testimonials from '../../components/blocks/Testimonials.astro';
 import FAQ from '../../components/blocks/FAQ.astro';
 import { Image } from 'astro:assets';
 import { bookHref, virtualHref } from '../../config/site';
+import { productOrUi } from '../../lib/content-image';
 import painEraser from '../../images/treatments/dental-pain-eraser.jpg';
 import aboutPractice from '../../images/about-practice-care.webp';
 ---
@@ -50,7 +51,7 @@ import aboutPractice from '../../images/about-practice-care.webp';
       widths={[320, 480, 576]}
       sizes="(max-width: 1024px) 100vw, 33vw"
       loading="lazy"
-      class="mx-auto max-h-[28rem] w-auto rounded-lg bg-neutral-950 object-contain p-6"
+      class:list={[productOrUi, 'bg-neutral-950 p-6']}
     />
   </FeatureSplit>
 

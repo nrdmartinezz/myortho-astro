@@ -5,6 +5,7 @@ import FeatureSplit from '../../components/blocks/FeatureSplit.astro';
 import ServicesGrid from '../../components/blocks/ServicesGrid.astro';
 import { Image } from 'astro:assets';
 import { bookHref, virtualHref } from '../../config/site';
+import { productOrUi, widthsUpTo } from '../../lib/content-image';
 import youngWomanAligners from '../../images/invisalign/young-woman-aligners.jpg';
 import iteroScanner from '../../images/invisalign/itero-scanner.png';
 import virtualConsult from '../../images/foundation/virtual-consult.jpg';
@@ -57,10 +58,10 @@ import virtualConsult from '../../images/foundation/virtual-consult.jpg';
       slot="media"
       src={iteroScanner}
       alt="iTero Element scanner displaying a 3D model of teeth"
-      widths={[480, 768, 1024]}
-      sizes="(max-width: 1024px) 100vw, 66vw"
+      widths={widthsUpTo(316, [320, 480, 768, 1024])}
+      sizes="(max-width: 1024px) 100vw, 33vw"
       loading="lazy"
-      class="w-full rounded-lg bg-neutral-950 object-contain p-6"
+      class:list={[productOrUi, 'bg-neutral-950 p-6']}
     />
   </FeatureSplit>
 

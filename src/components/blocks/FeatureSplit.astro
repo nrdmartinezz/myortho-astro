@@ -7,6 +7,7 @@ import Heading from '../ui/Heading.astro';
 import ActionButton from './ActionButton.astro';
 import { Icon } from 'astro-icon/components';
 import type { BlockProps, BlockAction } from './types';
+import { photoInSplit } from '../../lib/content-image';
 
 interface Props extends BlockProps {
   image?: ImageMetadata;
@@ -84,7 +85,7 @@ const bulletRows = chunk(chunk(bullets, BULLETS_PER_COLUMN), COLUMNS_PER_ROW);
               widths={[480, 768, 1024]}
               sizes={bare ? '(max-width: 1024px) 100vw, 66vw' : '(max-width: 768px) 100vw, 50vw'}
               loading="lazy"
-              class="w-full rounded-lg object-cover"
+              class={photoInSplit}
             />
           ) : (
             <div class="bg-surface-muted aspect-4/3 w-full rounded-lg" aria-hidden="true" />

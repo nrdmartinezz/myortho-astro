@@ -18,6 +18,7 @@
     "audit:lh": "lhci autorun",
     "audit:a11y": "start-server-and-test preview http://localhost:4321 \"pa11y-ci\"",
     "audit:deps": "node scripts/audit-deps.mjs",
+    "audit:images": "node scripts/audit-page-images.mjs",
     "audit": "npm run audit:lh && npm run audit:a11y",
     "php:check": "node scripts/php-check.mjs",
     "php:install": "node scripts/php-install.mjs",

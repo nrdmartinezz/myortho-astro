@@ -11,6 +11,7 @@ import Card from '../../components/ui/Card.astro';
 import SubpageAside from '../../components/blocks/SubpageAside.astro';
 import type { OfficeItem } from '../../components/blocks/OfficeList.astro';
 import { getPublished, readingTime, related, hrefFor, imageFor, type Entry } from '../../lib/posts';
+import { photoInSplit } from '../../lib/content-image';
 import { getPublished as getLocations } from '../../lib/locations';
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -75,11 +76,11 @@ const suggestions = related(all, entry);
         <Image
           src={heroImage}
           alt={entry.data.heroImageAlt || entry.data.title}
-          widths={[480, 900]}
-          sizes="(max-width: 1024px) 100vw, 66vw"
+          widths={[480, 768]}
+          sizes="(max-width: 1024px) 100vw, min(66vw, 768px)"
           loading="eager"
           fetchpriority="high"
-          class="w-full rounded-lg"
+          class={photoInSplit}
         />
         <Prose>
           <Content />
