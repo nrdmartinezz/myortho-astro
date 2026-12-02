@@ -15,7 +15,31 @@ const POSTS_DIR = join(SRC, 'content', 'posts');
 const REPORT = join(ROOT, 'docs', 'image-audit-report.md');
 
 const SMALL_SOURCE_PX = 480;
-const SHARED_CONTENT_CLASS = 'max-h-[100dvh]';
+const COMPACT_MAX_H = 'max-h-[22rem]';
+
+function legacyContentImageIssues() {
+  const path = join(SRC, 'lib', 'content-image.ts');
+  if (!existsSync(path)) return ['missing src/lib/content-image.ts'];
+  const src = readFileSync(path, 'utf8');
+  /** @type {string[]} */
+  const issues = [];
+  if (src.includes('100dvh')) issues.push('content-image.ts still uses 100dvh');
+  if (!src.includes(COMPACT_MAX_H)) issues.push('content-image.ts missing compact max-h-[22rem]');
+  if (/photoInSplit[\s\S]*object-cover/.test(src)) {
+    issues.push('photoInSplit still uses object-cover (prefer object-contain)');
+  }
+  const splitDecl = src.match(/export const photoInSplit\s*=\s*['`]([^'`]+)['`]/);
+  if (splitDecl) {
+    const classes = splitDecl[1];
+    if (/(?<![\w-])w-full\b/.test(classes)) {
+      issues.push('photoInSplit still uses w-full on in-content photos');
+    }
+    if (!/\bw-auto\b/.test(classes)) {
+      issues.push('photoInSplit should use w-auto for compact sizing');
+    }
+  }
+  return issues;
+}
 
 /** @type {Map<string, { width?: number; height?: number }>} */
 const dimensionCache = new Map();
@@ -106,6 +130,9 @@ function auditAstroPage(content, filePath) {
   const featureSplitUsesShared =
     existsSync(featureSplitFile) && readFileSync(featureSplitFile, 'utf8').includes('photoInSplit');
   const pageUsesFeatureSplit = content.includes('FeatureSplit');
+  const contentImageCompact =
+    existsSync(join(SRC, 'lib', 'content-image.ts')) &&
+    readFileSync(join(SRC, 'lib', 'content-image.ts'), 'utf8').includes(COMPACT_MAX_H);
 
   const imagePropRe = /image=\{(\w+)\}/g;
   while ((m = imagePropRe.exec(content)) !== null) {
@@ -114,8 +141,8 @@ function auditAstroPage(content, filePath) {
       images.push({
         path: p,
         context: `image={${m[1]}}`,
-        hasMaxH: pageUsesFeatureSplit && featureSplitUsesShared,
-        wFull: true,
+        hasMaxH: pageUsesFeatureSplit && featureSplitUsesShared && contentImageCompact,
+        wFull: false,
       });
   }
 
@@ -147,8 +174,7 @@ function auditAstroPage(content, filePath) {
     const hasMaxH = /max-h-|max-h\[|photoInSplit|productOrUi/.test(snippet);
     const wFull = /w-full/.test(snippet);
     const isHeroBg =
-      /backgroundImage=\{/.test(snippet) ||
-      (/-z-10/.test(snippet) && /object-cover/.test(snippet));
+      /backgroundImage=\{/.test(snippet) || (/-z-10/.test(snippet) && /object-cover/.test(snippet));
     if (isHeroBg) continue;
     images.push({ path: p, context: `Image src={${m[1]}}`, hasMaxH, wFull });
   }
@@ -242,7 +268,10 @@ function duplicatesFor(images) {
 async function main() {
   const pageFiles = await walk(PAGES_DIR, '.astro');
   const staticPages = pageFiles.filter(
-    (f) => !f.includes('[slug]') && !f.includes('[...page]') && f !== join(PAGES_DIR, 'blog', '[slug].astro'),
+    (f) =>
+      !f.includes('[slug]') &&
+      !f.includes('[...page]') &&
+      f !== join(PAGES_DIR, 'blog', '[slug].astro'),
   );
 
   /** @type {Map<string, typeof images>} */
@@ -255,7 +284,13 @@ async function main() {
     routes.set(route, auditAstroPage(content, file));
   }
 
-  routes.set('/blog/:slug', auditAstroPage(await readFile(join(PAGES_DIR, 'blog', '[slug].astro'), 'utf8'), join(PAGES_DIR, 'blog', '[slug].astro')));
+  routes.set(
+    '/blog/:slug',
+    auditAstroPage(
+      await readFile(join(PAGES_DIR, 'blog', '[slug].astro'), 'utf8'),
+      join(PAGES_DIR, 'blog', '[slug].astro'),
+    ),
+  );
 
   const postFiles = await walk(POSTS_DIR, '.mdx');
   /** @type {{ slug: string; images: ReturnType<typeof auditBlogPost>; duplicates: ReturnType<typeof duplicatesFor> }[]} */
@@ -266,7 +301,9 @@ async function main() {
     const fmEnd = raw.indexOf('---', 3);
     const frontmatter = raw.slice(0, fmEnd + 3);
     const body = raw.slice(fmEnd + 3);
-    const slug = relative(POSTS_DIR, file).replace(/\.mdx$/, '').replace(/\\/g, '/');
+    const slug = relative(POSTS_DIR, file)
+      .replace(/\.mdx$/, '')
+      .replace(/\\/g, '/');
     const images = auditBlogPost(frontmatter, body, slug);
     const duplicates = duplicatesFor(images);
     if (duplicates.length > 0 || images.some((i) => !i.hasMaxH && i.wFull)) {
@@ -379,11 +416,24 @@ async function main() {
   }
   lines.push('');
 
+  const legacy = legacyContentImageIssues();
+  lines.push('## Legacy in-content sizing (must be empty)');
+  lines.push('');
+  if (legacy.length === 0) {
+    lines.push('None — compact 22rem tokens OK.');
+  } else {
+    for (const item of legacy) {
+      lines.push(`- ${item}`);
+    }
+  }
+  lines.push('');
+
   await writeFile(REPORT, lines.join('\n'), 'utf8');
   console.log(`Wrote ${relative(ROOT, REPORT)}`);
   console.log(
-    `Duplicates: ${dupEntries.length}, tallRisk: ${tall.length}, smallSource: ${smallSource.length}`,
+    `Duplicates: ${dupEntries.length}, tallRisk: ${tall.length}, smallSource: ${smallSource.length}, legacy: ${legacy.length}`,
   );
+  if (legacy.length > 0) process.exitCode = 1;
 }
 
 main().catch((err) => {

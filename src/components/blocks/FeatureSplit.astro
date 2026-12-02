@@ -7,7 +7,7 @@ import Heading from '../ui/Heading.astro';
 import ActionButton from './ActionButton.astro';
 import { Icon } from 'astro-icon/components';
 import type { BlockProps, BlockAction } from './types';
-import { photoInSplit } from '../../lib/content-image';
+import { photoInSplit, sizesForContentColumn, widthsUpTo } from '../../lib/content-image';
 
 interface Props extends BlockProps {
   image?: ImageMetadata;
@@ -71,7 +71,7 @@ const bulletRows = chunk(chunk(bullets, BULLETS_PER_COLUMN), COLUMNS_PER_ROW);
       showMedia && (
         <div
           class:list={[
-            'w-full',
+            'flex w-full justify-center',
             !bare && 'md:w-1/2',
             !bare && (reverse ? 'md:order-2' : 'md:order-1'),
           ]}
@@ -82,8 +82,8 @@ const bulletRows = chunk(chunk(bullets, BULLETS_PER_COLUMN), COLUMNS_PER_ROW);
             <Image
               src={image}
               alt={imageAlt}
-              widths={[480, 768, 1024]}
-              sizes={bare ? '(max-width: 1024px) 100vw, 66vw' : '(max-width: 768px) 100vw, 50vw'}
+              widths={widthsUpTo(image.width, [320, 400, 480, 640])}
+              sizes={sizesForContentColumn(bare)}
               loading="lazy"
               class={photoInSplit}
             />

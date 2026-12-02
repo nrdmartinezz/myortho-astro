@@ -1,6 +1,6 @@
 # Image audit report
 
-Generated: 2026-12-02T18:10:18.251Z
+Generated: 2026-12-02T18:30:30.498Z
 
 ## Summary
 
@@ -19,3 +19,7 @@ None (after shared class rollout).
 ## Small source images (may blur if upscaled)
 
 None flagged.
+
+## Legacy in-content sizing (must be empty)
+
+None — compact 22rem tokens OK.

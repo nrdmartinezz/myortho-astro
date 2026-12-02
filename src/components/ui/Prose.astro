@@ -96,9 +96,11 @@ const { class: className, ...rest } = Astro.props;
 
   .prose-root :global(img) {
     display: block;
+    width: auto;
     max-width: 100%;
     height: auto;
-    max-height: 100dvh;
+    max-height: 22rem;
+    margin-inline: auto;
     object-fit: contain;
     border-radius: var(--radius-md);
   }
