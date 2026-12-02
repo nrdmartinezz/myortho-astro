@@ -19,9 +19,7 @@ export function widthsUpTo(intrinsicWidth: number, candidates: number[]): number
 
 /** `sizes` for compact in-column photos (~28rem display width cap). */
 export function sizesForContentColumn(bare: boolean): string {
-  return bare
-    ? '(max-width: 768px) 100vw, 28rem'
-    : '(max-width: 768px) 100vw, min(50vw, 28rem)';
+  return bare ? '(max-width: 768px) 100vw, 28rem' : '(max-width: 768px) 100vw, min(50vw, 28rem)';
 }
 
 /** Blog article lead image in the 2/3 column. */

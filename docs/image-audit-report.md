@@ -13,9 +13,11 @@ Generated: 2026-12-02T18:30:30.498Z
 ## Duplicate src (same file twice on one page)
 
 None.
+
 ## Tall risk (in-content, full width, no max-h cap)
 
 None (after shared class rollout).
+
 ## Small source images (may blur if upscaled)
 
 None flagged.
