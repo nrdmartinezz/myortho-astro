@@ -15,7 +15,6 @@ import PostGrid from '../components/blocks/PostGrid.astro';
 import CTABanner from '../components/blocks/CTABanner.astro';
 import ContactBlock from '../components/blocks/ContactBlock.astro';
 import Popup from '../components/ui/Popup.astro';
-import { Image } from 'astro:assets';
 import { site, bookHref, virtualHref, phoneAction } from '../config/site';
 import { getPublished } from '../lib/locations';
 import { getPublished as getPublishedPosts, toPostItem } from '../lib/posts';
@@ -24,8 +23,6 @@ import heroBackground from '../images/hero-bg.jpg';
 import virtualConsult from '../images/foundation/virtual-consult.jpg';
 import happyTooth from '../images/foundation/happy-tooth.jpg';
 import consultationCta from '../images/consultation-cta.jpg';
-import smileBloomOffer from '../images/offers/smile-bloom-offer.jpg';
-
 import metalCeramic from '../images/services/metal-ceramic-braces.jpg';
 import sparkAligners from '../images/services/spark-clear-aligners.jpg';
 import carriere from '../images/services/carriere.jpg';
@@ -381,14 +378,16 @@ const insuranceLogos = [
     scrollThreshold={0.3}
     storageKey="home-offer"
     padded={false}
-    label="Special offer: $1,200 off braces and clear aligners — book a free consult"
+    label="Special offer: $1,400 off braces and Invisalign — book a free consult"
   >
     <a href={bookHref} class="home-offer-link no-underline">
-      <Image
-        src={smileBloomOffer}
-        alt="Let your smile bloom — $1,200 off braces and clear aligners at MyOrthodontist North Carolina. Offer ends 4/30. Some restrictions apply. Book a free consult."
-        widths={[375, 576, 750]}
-        sizes="(max-width: 640px) 100vw, 36rem"
+      <img
+        src="/images/offers/December%20Discount%20Offer%202026%20(English).png"
+        alt="Your Budget. Your Way — $1,400 off braces and Invisalign at MyOrthodontist. Offer ends 12/31/2026. Some restrictions apply. Book a free consult."
+        width="750"
+        height="937"
+        loading="lazy"
+        decoding="async"
         class="home-offer-image"
       />
     </a>
